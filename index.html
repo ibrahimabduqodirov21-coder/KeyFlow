@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111217">
+    <title>KeyFlow — Typing practice</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark" aria-hidden="true">K</span> KeyFlow</div>
+        <span class="local-tag">LOCAL · NO ACCOUNT</span>
+      </header>
+      <main>
+        <section class="intro">
+          <p class="eyebrow">Typing practice</p>
+          <h1>Find your flow.</h1>
+          <p class="subtitle">Practice with a time limit or a set number of words.</p>
+        </section>
+        <section class="test-card" aria-label="Typing test">
+          <div class="toolbar">
+            <div class="toolbar-controls">
+              <div class="durations" role="group" aria-label="Test mode">
+                <button class="duration mode-button active" type="button" data-mode="time">Time</button>
+                <button class="duration mode-button" type="button" data-mode="words">Words</button>
+              </div>
+              <div class="durations" id="durationOptions" role="group" aria-label="Test duration">
+                <button class="duration" type="button" data-seconds="15">15 sec</button>
+                <button class="duration active" type="button" data-seconds="30">30 sec</button>
+                <button class="duration" type="button" data-seconds="60">60 sec</button>
+              </div>
+              <div class="durations" id="wordCountOptions" role="group" aria-label="Test word count" hidden>
+                <button class="duration" type="button" data-words="10">10 words</button>
+                <button class="duration active" type="button" data-words="30">30 words</button>
+                <button class="duration" type="button" data-words="50">50 words</button>
+                <button class="duration" type="button" data-words="100">100 words</button>
+              </div>
+            </div>
+            <div class="toolbar-actions">
+              <button class="restart" id="fullscreenButton" type="button" aria-label="Enter fullscreen">⛶ Fullscreen</button>
+              <button class="restart" id="restartButton" type="button" aria-label="Restart test">↻ Restart</button>
+            </div>
+          </div>
+          <div class="stats" aria-live="polite">
+            <div class="stat"><span class="stat-label" id="timeLabel">Time left</span><span class="stat-value" id="timeValue">00:30</span></div>
+            <div class="stat"><span class="stat-label">WPM</span><span class="stat-value" id="wpmValue">0</span></div>
+            <div class="stat"><span class="stat-label">Accuracy</span><span class="stat-value" id="accuracyValue">100%</span></div>
+            <div class="stat"><span class="stat-label">Words</span><span class="stat-value" id="wordsValue">0/200</span></div>
+            <div class="stat"><span class="stat-label">Errors</span><span class="stat-value" id="errorsValue">0</span></div>
+          </div>
+          <div class="text-area" id="textArea" tabindex="0" role="textbox" aria-label="Type the words shown here">
+            <div class="words" id="words"></div>
+            <textarea id="typingInput" aria-label="Typing input" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+          </div>
+          <p class="hint" id="hint">Click the words and start typing · Backspace corrects mistakes</p>
+          <div class="result" id="result" hidden></div>
+        </section>
+        <p class="footer">No sign-in, no server, and no data sent anywhere.</p>
+      </main>
+    </div>
+    <script>
+      const wordBank = "about after again against almost along already also always among another answer any around ask away back because become before begin being below between both bring build business call change child city close come company could country course day develop different during each early earth enough even every example eye fact family feel few find first follow food form found friend from general get give good govern great group grow hand hard have head help high home house however idea important include into issue just keep kind know large last later learn leave life light like line little live long look make man many matter mean might model money more most move much music must name need never new next night number often once open order other over own part people place point possible power problem public real reason right room same say school second seem service set several short show since small social some sound spell state still story study such system talk tell than them then there these thing think those though thought through time today together too under until use usually value very voice walk want water way well what when where which while white who whole why will with without word work world would write year young".split(" ");
+      const extraWordBank = (
+        "ability absent accept account achieve action active activity actually add address adult advance advice affect afford afternoon ago agree allow amount animal appear apply area arrive artist attack attempt attention audience autumn available average avoid balance bank basic battle beach beautiful begin behavior believe belong benefit best beyond bicycle birth blank block blood board body borrow bottom box brain branch brave break bright brother budget button calculate camera capital careful carry cause central century certain chair challenge chance character charge check choice choose circle citizen claim class clean clear climate climb cloud coach coast collect color comfort common compare complete condition connection consider continue control conversation copy corner cost create creative crime crowd culture custom damage danger data debate decide decision declare decline degree deliver demand depend describe desert design detail determine device direct disappear discover discuss disease dish distance doctor document double draw dream drive drop during duty ease east easy economy effect effort element else email employee empty energy engine enjoy enter environment equal escape establish event examine excellent exchange exercise exist expect expensive experience expert explain express extend extreme face fair fall famous fast field figure fill final finance finger finish fish fix flight flower focus forest forget formal former forward fresh friend full future gain game garden gas gather general gentleman gift goal grade grass great ground guard guide habit half hall happen happy healthy heat heavy height hello help history hit hobby hold holiday home honestly hope hospital hour house huge hundred hungry husband ice imagine improve include income increase indeed independence individual industry influence information ingredient initiative injury inner innovation inside inspire instance instrument intelligent international island issue jacket join journey judge juice key kick kid kitchen knee knowledge label labor lack language large laugh launch layer leadership leaf length less lesson letter level library lift limited link liquid listen load local location lock logic lonely loose luck main maintain major manage manner manual many map market marriage master match material matter maybe me measure media member mention method middle military million mind minute mirror mission mix mobile model modern moment money monitor month moral morning mother mountain mouse muscle museum nation native natural nature nearby necessary neck negative network neutral news normal north notice novel number object ocean offer office officer often oil one operation opinion opportunity option orange order ordinary origin original owner pace pack page pain paint pair palace paper parent park part partner party pass patient pattern payment peace people percent perfect perform period person personal phrase physical picture piece place planet plan plant plastic player pleasure plenty poem poet point policy popular position positive possible post potential practice prepare present pressure prevent price primary principle print private prize problem process product professional progress protect proud prove provide public purpose quality quick quickly quiet race radio rain raise rare rate reach reaction ready real reason receive recent recognize recommend record reduce reflect region regular release remain remember remove rent repair reply report represent request require research resource respect response rest result return reveal rich ride right ring rise risk river road role room rough routine rule safe salary sale same sample scale school science screen search season seat second section security seed seem select sense series serve service settle shape share sharp shelter shift shine shock shoe shop shore short should shout show shower sign signal silence silent silver simple since single sister skill skin sky sleep slide slow small smooth snow social society soldier solution solve song soon sort sound south space speak special spend sport spring square staff stage stand standard star start station stay step stick still store storm straight strange street stretch strong student style subject succeed success sudden suggest summer supply support sure surprise survey system table talent talk task taste teach teacher team technology television temperature tend term test text thank theory thick thin thing think this though thought thousand thread threat throat title tool topic total touch town trade tradition train travel treat tree trend trouble trust truth try tune turn type typical under understand union unique unit universe unless update upon use user usual vacation valid valuable valley variety vast vehicle version very victim video view village violent virtual visit visual voice volunteer vote wage wait wake walk wall want war warm watch water wave way wealth weather wedding week weekend welcome west western whatever wheel while whisper white whole wife wild wind window wine wing winner winter wish within without witness woman wonder wonderful word work worker world worry worth write writer yard year yellow yesterday yet young youth zone".split(" ")
+      );
+      const allWords = wordBank.concat(extraWordBank);
+      const wordsNode = document.querySelector("#words");
+      const textArea = document.querySelector("#textArea");
+      const input = document.querySelector("#typingInput");
+      const resultNode = document.querySelector("#result");
+      const fullscreenButton = document.querySelector("#fullscreenButton");
+      const modeButtons = [...document.querySelectorAll(".mode-button")];
+      const durationButtons = [...document.querySelectorAll("[data-seconds]")];
+      const wordCountButtons = [...document.querySelectorAll("[data-words]")];
+      const durationOptions = document.querySelector("#durationOptions");
+      const wordCountOptions = document.querySelector("#wordCountOptions");
+      let testMode = "time";
+      let duration = 30;
+      let selectedWordCount = 30;
+      let wordCount = 200;
+      let remaining = duration;
+      let sample = "";
+      let typed = [];
+      let position = 0;
+      let startedAt = null;
+      let ticker = null;
+      let finished = false;
+
+      function makeSample() {
+        const chosen = Array.from({ length: wordCount }, () => allWords[Math.floor(Math.random() * allWords.length)]);
+        return chosen.join(" ");
+      }
+
+      function resetTest() {
+        clearInterval(ticker);
+        sample = makeSample();
+        typed = [];
+        position = 0;
+        startedAt = null;
+        remaining = testMode === "time" ? duration : 0;
+        finished = false;
+        resultNode.hidden = true;
+        document.querySelector("#hint").textContent = "Click the words and start typing · Backspace corrects mistakes";
+        renderText();
+        updateStats();
+        input.value = "";
+        input.focus({ preventScroll: true });
+      }
+
+      function renderText() {
+        const fragment = document.createDocumentFragment();
+        for (let index = 0; index < sample.length; index += 1) {
+          const span = document.createElement("span");
+          span.className = "char";
+          span.textContent = sample[index];
+          if (typed[index] !== undefined) span.classList.add(typed[index] === sample[index] ? "correct" : "incorrect");
+          if (index === position && !finished) span.classList.add("current");
+          fragment.append(span);
+        }
+        wordsNode.replaceChildren(fragment);
+        wordsNode.querySelector(".current")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
+
+      function startTimer() {
+        if (startedAt !== null || finished) return;
+        startedAt = Date.now();
+        document.querySelector("#hint").textContent = "Keep going — your test is in progress";
+        ticker = setInterval(() => {
+          const elapsedSeconds = (Date.now() - startedAt) / 1000;
+          if (testMode === "time") remaining = Math.max(0, duration - elapsedSeconds);
+          updateStats();
+          if (testMode === "time" && remaining <= 0) finishTest();
+        }, 100);
+      }
+
+      function updateStats() {
+        const entered = typed.reduce((count, char) => count + (char === undefined ? 0 : 1), 0);
+        const correct = typed.reduce((count, char, index) => count + (char !== undefined && char === sample[index] ? 1 : 0), 0);
+        const elapsed = startedAt === null ? 0 : Math.max(1, (Date.now() - startedAt) / 1000);
+        const wpm = elapsed === 0 ? 0 : Math.round((correct / 5) / (elapsed / 60));
+        const wordsCompleted = Math.min(wordCount, sample.slice(0, position).split(" ").length - 1 + Number(position === sample.length));
+        const timeSeconds = testMode === "time"
+          ? Math.ceil(remaining)
+          : Math.floor(startedAt === null ? 0 : (Date.now() - startedAt) / 1000);
+        const minutes = Math.floor(timeSeconds / 60);
+        const seconds = timeSeconds % 60;
+        document.querySelector("#timeLabel").textContent = testMode === "time" ? "Time left" : "Elapsed";
+        document.querySelector("#timeValue").textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+        document.querySelector("#wpmValue").textContent = String(wpm);
+        document.querySelector("#accuracyValue").textContent = `${entered ? Math.round((correct / entered) * 100) : 100}%`;
+        document.querySelector("#wordsValue").textContent = `${wordsCompleted}/${wordCount}`;
+        document.querySelector("#errorsValue").textContent = String(entered - correct);
+      }
+
+      function finishTest() {
+        if (finished) return;
+        finished = true;
+        remaining = Math.max(0, remaining);
+        clearInterval(ticker);
+        renderText();
+        updateStats();
+        document.querySelector("#hint").textContent = "Test complete · restart to try again";
+        resultNode.innerHTML = `Nice work! You typed <strong>${document.querySelector("#wpmValue").textContent} WPM</strong> with <strong>${document.querySelector("#accuracyValue").textContent} accuracy</strong> and completed <strong>${document.querySelector("#wordsValue").textContent} words</strong>.`;
+        resultNode.hidden = false;
+      }
+
+      input.addEventListener("keydown", (event) => {
+        if (finished || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.key === "Backspace") {
+          event.preventDefault();
+          if (position > 0) {
+            position -= 1;
+            typed[position] = undefined;
+            renderText();
+            updateStats();
+          }
+          return;
+        }
+        if (event.key.length !== 1 || event.key === "\n" || position >= sample.length) return;
+        event.preventDefault();
+        startTimer();
+        typed[position] = event.key;
+        position += 1;
+        renderText();
+        updateStats();
+        if (position >= sample.length) finishTest();
+      });
+
+      textArea.addEventListener("click", () => input.focus({ preventScroll: true }));
+      document.querySelector("#restartButton").addEventListener("click", resetTest);
+      fullscreenButton.addEventListener("click", async () => {
+        try {
+          if (document.fullscreenElement === document.documentElement) {
+            await document.exitFullscreen();
+          } else {
+            await document.documentElement.requestFullscreen();
+          }
+        } catch (error) {
+          console.error("Could not toggle fullscreen mode.", error);
+          document.querySelector("#hint").textContent = "Fullscreen is unavailable. Try pressing F11 in your browser.";
+        }
+      });
+      document.addEventListener("fullscreenchange", () => {
+        const isFullscreen = document.fullscreenElement === document.documentElement;
+        fullscreenButton.textContent = isFullscreen ? "⛶ Exit fullscreen" : "⛶ Fullscreen";
+        fullscreenButton.setAttribute("aria-label", isFullscreen ? "Exit fullscreen" : "Enter fullscreen");
+        if (isFullscreen) renderText();
+      });
+      modeButtons.forEach((button) => button.addEventListener("click", () => {
+        testMode = button.dataset.mode;
+        wordCount = testMode === "time" ? 200 : selectedWordCount;
+        modeButtons.forEach((item) => item.classList.toggle("active", item === button));
+        durationOptions.hidden = testMode !== "time";
+        wordCountOptions.hidden = testMode !== "words";
+        resetTest();
+      }));
+      durationButtons.forEach((button) => button.addEventListener("click", () => {
+        duration = Number(button.dataset.seconds);
+        durationButtons.forEach((item) => item.classList.toggle("active", item === button));
+        resetTest();
+      }));
+      wordCountButtons.forEach((button) => button.addEventListener("click", () => {
+        selectedWordCount = Number(button.dataset.words);
+        wordCount = selectedWordCount;
+        wordCountButtons.forEach((item) => item.classList.toggle("active", item === button));
+        resetTest();
+      }));
+
+      resetTest();
+    </script>
+  </body>
+</html>
