@@ -40,7 +40,7 @@ h1 { margin: 0; font-size: clamp(28px, 5vw, 42px); letter-spacing: -1.6px; }
 .duration:hover, .restart:hover { background: #ffffff0b; color: #fff; }
 .duration.active { border-color: #b7a5ff40; background: #b7a5ff17; color: var(--accent); }
 .restart { border-color: var(--line); color: #d3d1dc; }
-.stats { display: grid; flex-shrink: 0; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 16px 0; }
+.stats { display: grid; flex-shrink: 0; grid-template-columns: repeat(6, 1fr); gap: 12px; margin: 16px 0; }
 .stat { padding: 12px 14px; border: 1px solid var(--line); border-radius: 11px; background: #ffffff04; }
 .stat-label { display: block; margin-bottom: 7px; color: var(--muted); font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; }
 .stat-value { font-size: 21px; font-variant-numeric: tabular-nums; font-weight: 650; }
@@ -100,7 +100,7 @@ html:fullscreen, html:fullscreen body { height: 100%; }
   .intro { margin-bottom: 14px; }
   .test-card { flex: none; }
   .toolbar { align-items: flex-start; }
-  .stats { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .stat { padding: 10px; }
   .text-area { min-height: 210px; max-height: 260px; }
   .restart { padding: 0 10px; }

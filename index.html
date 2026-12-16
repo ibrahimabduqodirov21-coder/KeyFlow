@@ -52,6 +52,7 @@
             <div class="stat"><span class="stat-label">Accuracy</span><span class="stat-value" id="accuracyValue">100%</span></div>
             <div class="stat"><span class="stat-label">Words</span><span class="stat-value" id="wordsValue">0/200</span></div>
             <div class="stat"><span class="stat-label">Errors</span><span class="stat-value" id="errorsValue">0</span></div>
+            <div class="stat"><span class="stat-label">Best WPM</span><span class="stat-value" id="bestValue">0</span></div>
           </div>
           <div class="text-area" id="textArea" tabindex="0" role="textbox" aria-label="Type the words shown here">
             <div class="words" id="words"></div>
@@ -167,7 +168,16 @@
         renderText();
         updateStats();
         document.querySelector("#hint").textContent = "Test complete · restart to try again";
-        resultNode.innerHTML = `Nice work! You typed <strong>${document.querySelector("#wpmValue").textContent} WPM</strong> with <strong>${document.querySelector("#accuracyValue").textContent} accuracy</strong> and completed <strong>${document.querySelector("#wordsValue").textContent} words</strong>.`;
+        const wpm = Number(document.querySelector("#wpmValue").textContent);
+        const previousBest = Number(localStorage.getItem("keyflow-best-wpm") || 0);
+        if (wpm > previousBest) {
+          localStorage.setItem("keyflow-best-wpm", String(wpm));
+          document.querySelector("#bestValue").textContent = String(wpm);
+        }
+        const resultMessage = wpm > previousBest
+          ? `New record! You reached <strong>${wpm} WPM</strong>`
+          : `Nice work! You typed <strong>${wpm} WPM</strong>`;
+        resultNode.innerHTML = `${resultMessage} with <strong>${document.querySelector("#accuracyValue").textContent} accuracy</strong> and completed <strong>${document.querySelector("#wordsValue").textContent} words</strong>.`;
         resultNode.hidden = false;
       }
 
@@ -182,6 +192,7 @@
       const savedTheme = localStorage.getItem("keyflow-theme");
       const preferredTheme = savedTheme || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
       applyTheme(preferredTheme);
+      document.querySelector("#bestValue").textContent = localStorage.getItem("keyflow-best-wpm") || "0";
 
       themeButton.addEventListener("click", () => {
         const nextTheme = document.documentElement.classList.contains("light-theme") ? "dark" : "light";
