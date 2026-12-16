@@ -28,6 +28,7 @@
               <div class="durations" role="group" aria-label="Test mode">
                 <button class="duration mode-button active" type="button" data-mode="time">Time</button>
                 <button class="duration mode-button" type="button" data-mode="words">Words</button>
+                <button class="duration mode-button" type="button" data-mode="race">Race</button>
               </div>
               <div class="durations" id="durationOptions" role="group" aria-label="Test duration">
                 <button class="duration" type="button" data-seconds="15">15 sec</button>
@@ -53,6 +54,20 @@
             <div class="stat"><span class="stat-label">Words</span><span class="stat-value" id="wordsValue">0/200</span></div>
             <div class="stat"><span class="stat-label">Errors</span><span class="stat-value" id="errorsValue">0</span></div>
             <div class="stat"><span class="stat-label">Best WPM</span><span class="stat-value" id="bestValue">0</span></div>
+          </div>
+          <div class="race-track" id="raceTrack" aria-label="Typing race" hidden>
+            <div class="race-lane">
+              <span class="race-label">You</span>
+              <div class="race-road"><span class="race-car player-car" id="playerCar">◆</span></div>
+            </div>
+            <div class="race-lane">
+              <span class="race-label">Nova</span>
+              <div class="race-road"><span class="race-car rival-one" id="rivalOneCar">●</span></div>
+            </div>
+            <div class="race-lane">
+              <span class="race-label">Turbo</span>
+              <div class="race-road"><span class="race-car rival-two" id="rivalTwoCar">●</span></div>
+            </div>
           </div>
           <div class="text-area" id="textArea" tabindex="0" role="textbox" aria-label="Type the words shown here">
             <div class="words" id="words"></div>
@@ -82,6 +97,10 @@
       const wordCountOptions = document.querySelector("#wordCountOptions");
       const themeButton = document.querySelector("#themeButton");
       const themeMeta = document.querySelector('meta[name="theme-color"]');
+      const raceTrack = document.querySelector("#raceTrack");
+      const playerCar = document.querySelector("#playerCar");
+      const rivalOneCar = document.querySelector("#rivalOneCar");
+      const rivalTwoCar = document.querySelector("#rivalTwoCar");
       let testMode = "time";
       let duration = 30;
       let selectedWordCount = 30;
@@ -108,6 +127,10 @@
         remaining = testMode === "time" ? duration : 0;
         finished = false;
         resultNode.hidden = true;
+        raceTrack.hidden = testMode !== "race";
+        playerCar.style.left = "0%";
+        rivalOneCar.style.left = "0%";
+        rivalTwoCar.style.left = "0%";
         document.querySelector("#hint").textContent = "Click the words and start typing · Backspace corrects mistakes";
         renderText();
         updateStats();
@@ -137,8 +160,19 @@
           const elapsedSeconds = (Date.now() - startedAt) / 1000;
           if (testMode === "time") remaining = Math.max(0, duration - elapsedSeconds);
           updateStats();
+          if (testMode === "race") updateRace(elapsedSeconds);
           if (testMode === "time" && remaining <= 0) finishTest();
         }, 100);
+      }
+
+      function updateRace(elapsedSeconds) {
+        const playerProgress = sample.length ? position / sample.length : 0;
+        const novaProgress = Math.min(1, ((28 * 5 * elapsedSeconds) / 60) / sample.length);
+        const turboProgress = Math.min(1, ((40 * 5 * elapsedSeconds) / 60) / sample.length);
+        playerCar.style.left = `${Math.min(92, playerProgress * 92)}%`;
+        rivalOneCar.style.left = `${novaProgress * 92}%`;
+        rivalTwoCar.style.left = `${turboProgress * 92}%`;
+        if (novaProgress >= 1 || turboProgress >= 1) finishRace();
       }
 
       function updateStats() {
@@ -167,7 +201,9 @@
         clearInterval(ticker);
         renderText();
         updateStats();
-        document.querySelector("#hint").textContent = "Test complete · restart to try again";
+        document.querySelector("#hint").textContent = testMode === "race"
+          ? "Race won · restart to race again"
+          : "Test complete · restart to try again";
         const wpm = Number(document.querySelector("#wpmValue").textContent);
         const previousBest = Number(localStorage.getItem("keyflow-best-wpm") || 0);
         if (wpm > previousBest) {
@@ -177,8 +213,28 @@
         const resultMessage = wpm > previousBest
           ? `New record! You reached <strong>${wpm} WPM</strong>`
           : `Nice work! You typed <strong>${wpm} WPM</strong>`;
-        resultNode.innerHTML = `${resultMessage} with <strong>${document.querySelector("#accuracyValue").textContent} accuracy</strong> and completed <strong>${document.querySelector("#wordsValue").textContent} words</strong>.`;
+        resultNode.innerHTML = testMode === "race"
+          ? `<strong>You won the race!</strong> ${wpm > previousBest ? "New record:" : "You typed"} <strong>${wpm} WPM</strong>.`
+          : `${resultMessage} with <strong>${document.querySelector("#accuracyValue").textContent} accuracy</strong> and completed <strong>${document.querySelector("#wordsValue").textContent} words</strong>.`;
         resultNode.hidden = false;
+      }
+
+      function finishRace() {
+        if (finished) return;
+        const playerProgress = position / sample.length;
+        if (playerProgress < 1) {
+          finished = true;
+          clearInterval(ticker);
+          renderText();
+          updateStats();
+          document.querySelector("#hint").textContent = "Race finished · restart to try again";
+          const turboFinished = Number(rivalTwoCar.style.left.replace("%", "")) >= 92;
+          const winner = turboFinished ? "Turbo" : "Nova";
+          resultNode.innerHTML = `<strong>${winner}</strong> reached the finish line first. Keep practicing and beat them!`;
+          resultNode.hidden = false;
+        } else {
+          finishTest();
+        }
       }
 
       function applyTheme(theme) {
@@ -219,7 +275,10 @@
         position += 1;
         renderText();
         updateStats();
-        if (position >= sample.length) finishTest();
+        if (position >= sample.length) {
+          if (testMode === "race") finishRace();
+          else finishTest();
+        }
       });
 
       textArea.addEventListener("click", () => input.focus({ preventScroll: true }));
@@ -244,7 +303,7 @@
       });
       modeButtons.forEach((button) => button.addEventListener("click", () => {
         testMode = button.dataset.mode;
-        wordCount = testMode === "time" ? 200 : selectedWordCount;
+        wordCount = testMode === "time" ? 200 : testMode === "race" ? 100 : selectedWordCount;
         modeButtons.forEach((item) => item.classList.toggle("active", item === button));
         durationOptions.hidden = testMode !== "time";
         wordCountOptions.hidden = testMode !== "words";
