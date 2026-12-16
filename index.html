@@ -11,7 +11,10 @@
     <div class="shell">
       <header class="topbar">
         <div class="brand"><span class="brand-mark" aria-hidden="true">K</span> KeyFlow</div>
-        <span class="local-tag">LOCAL · NO ACCOUNT</span>
+        <div class="topbar-actions">
+          <span class="local-tag">LOCAL · NO ACCOUNT</span>
+          <button class="theme-button" id="themeButton" type="button" aria-label="Switch to light theme">☀ Theme</button>
+        </div>
       </header>
       <main>
         <section class="intro">
@@ -76,6 +79,8 @@
       const wordCountButtons = [...document.querySelectorAll("[data-words]")];
       const durationOptions = document.querySelector("#durationOptions");
       const wordCountOptions = document.querySelector("#wordCountOptions");
+      const themeButton = document.querySelector("#themeButton");
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
       let testMode = "time";
       let duration = 30;
       let selectedWordCount = 30;
@@ -165,6 +170,24 @@
         resultNode.innerHTML = `Nice work! You typed <strong>${document.querySelector("#wpmValue").textContent} WPM</strong> with <strong>${document.querySelector("#accuracyValue").textContent} accuracy</strong> and completed <strong>${document.querySelector("#wordsValue").textContent} words</strong>.`;
         resultNode.hidden = false;
       }
+
+      function applyTheme(theme) {
+        const isLight = theme === "light";
+        document.documentElement.classList.toggle("light-theme", isLight);
+        themeButton.textContent = isLight ? "☾ Theme" : "☀ Theme";
+        themeButton.setAttribute("aria-label", isLight ? "Switch to dark theme" : "Switch to light theme");
+        themeMeta.setAttribute("content", isLight ? "#f4f3f8" : "#111217");
+      }
+
+      const savedTheme = localStorage.getItem("keyflow-theme");
+      const preferredTheme = savedTheme || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      applyTheme(preferredTheme);
+
+      themeButton.addEventListener("click", () => {
+        const nextTheme = document.documentElement.classList.contains("light-theme") ? "dark" : "light";
+        localStorage.setItem("keyflow-theme", nextTheme);
+        applyTheme(nextTheme);
+      });
 
       input.addEventListener("keydown", (event) => {
         if (finished || event.ctrlKey || event.metaKey || event.altKey) return;
