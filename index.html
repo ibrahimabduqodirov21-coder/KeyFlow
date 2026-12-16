@@ -58,15 +58,15 @@
           <div class="race-track" id="raceTrack" aria-label="Typing race" hidden>
             <div class="race-lane">
               <span class="race-label">You</span>
-              <div class="race-road"><span class="race-car player-car" id="playerCar">◆</span></div>
+              <div class="race-road"><span class="race-progress" id="playerProgress">0%</span><span class="race-car player-car" id="playerCar" aria-label="Your car">🏎️</span></div>
             </div>
             <div class="race-lane">
               <span class="race-label">Nova</span>
-              <div class="race-road"><span class="race-car rival-one" id="rivalOneCar">●</span></div>
+              <div class="race-road"><span class="race-progress" id="novaProgress">0%</span><span class="race-car rival-one" id="rivalOneCar" aria-label="Nova car">🏎️</span></div>
             </div>
             <div class="race-lane">
               <span class="race-label">Turbo</span>
-              <div class="race-road"><span class="race-car rival-two" id="rivalTwoCar">●</span></div>
+              <div class="race-road"><span class="race-progress" id="turboProgress">0%</span><span class="race-car rival-two" id="rivalTwoCar" aria-label="Turbo car">🏎️</span></div>
             </div>
           </div>
           <div class="text-area" id="textArea" tabindex="0" role="textbox" aria-label="Type the words shown here">
@@ -101,6 +101,9 @@
       const playerCar = document.querySelector("#playerCar");
       const rivalOneCar = document.querySelector("#rivalOneCar");
       const rivalTwoCar = document.querySelector("#rivalTwoCar");
+      const playerProgressText = document.querySelector("#playerProgress");
+      const novaProgressText = document.querySelector("#novaProgress");
+      const turboProgressText = document.querySelector("#turboProgress");
       let testMode = "time";
       let duration = 30;
       let selectedWordCount = 30;
@@ -131,6 +134,9 @@
         playerCar.style.left = "0%";
         rivalOneCar.style.left = "0%";
         rivalTwoCar.style.left = "0%";
+        playerProgressText.textContent = "0%";
+        novaProgressText.textContent = "0%";
+        turboProgressText.textContent = "0%";
         document.querySelector("#hint").textContent = "Click the words and start typing · Backspace corrects mistakes";
         renderText();
         updateStats();
@@ -172,6 +178,9 @@
         playerCar.style.left = `${Math.min(92, playerProgress * 92)}%`;
         rivalOneCar.style.left = `${novaProgress * 92}%`;
         rivalTwoCar.style.left = `${turboProgress * 92}%`;
+        playerProgressText.textContent = `${Math.round(playerProgress * 100)}%`;
+        novaProgressText.textContent = `${Math.round(novaProgress * 100)}%`;
+        turboProgressText.textContent = `${Math.round(turboProgress * 100)}%`;
         if (novaProgress >= 1 || turboProgress >= 1) finishRace();
       }
 
