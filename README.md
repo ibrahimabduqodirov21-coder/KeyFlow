@@ -21,7 +21,7 @@
 Для запуска через локальный сервер можно использовать:
 
 ```bash
-python -m http.server 8000
+start KeyFlow/index.html
 ```
 
 После запуска откройте `http://localhost:8000` в браузере.
