@@ -22,6 +22,16 @@
       const playerProgressText = document.querySelector("#playerProgress");
       const novaProgressText = document.querySelector("#novaProgress");
       const turboProgressText = document.querySelector("#turboProgress");
+      const historyList = document.querySelector("#historyList");
+      const historyCount = document.querySelector("#historyCount");
+      const historyEmpty = document.querySelector("#historyEmpty");
+      const historySearchForm = document.querySelector("#historySearchForm");
+      const historyPatternInput = document.querySelector("#historyPattern");
+      const historySearchError = document.querySelector("#historySearchError");
+      const historySearchClearButton = document.querySelector("#clearHistorySearch");
+      const resultNamePattern = /^[\p{L}\p{N}][\p{L}\p{N} _-]{1,23}$/u;
+      const historyStorageKey = "keyflow-results";
+      const maxHistoryResults = 30;
       let testMode = "time";
       let duration = 30;
       let selectedWordCount = 30;
@@ -33,6 +43,148 @@
       let startedAt = null;
       let ticker = null;
       let finished = false;
+      let resultSaved = false;
+      let historyMatcher = null;
+      let history = loadHistory();
+
+      function isHistoryResult(value) {
+        return value !== null
+          && typeof value === "object"
+          && typeof value.id === "string"
+          && typeof value.name === "string"
+          && typeof value.mode === "string"
+          && typeof value.wpm === "number"
+          && typeof value.accuracy === "number"
+          && typeof value.words === "number"
+          && typeof value.errors === "number"
+          && typeof value.createdAt === "number";
+      }
+
+      function loadHistory() {
+        const storedHistory = localStorage.getItem(historyStorageKey);
+        if (!storedHistory) return [];
+        try {
+          const parsedHistory = JSON.parse(storedHistory);
+          if (!Array.isArray(parsedHistory)) throw new TypeError("Saved history must be an array.");
+          return parsedHistory.filter(isHistoryResult).slice(0, maxHistoryResults);
+        } catch (error) {
+          console.error("Could not read saved typing history.", error);
+          return [];
+        }
+      }
+
+      function persistHistory() {
+        localStorage.setItem(historyStorageKey, JSON.stringify(history));
+        renderHistory();
+      }
+
+      function saveResult(raceWon = null) {
+        if (resultSaved || position === 0) return;
+        resultSaved = true;
+        const modeName = testMode === "time"
+          ? `${duration} sec`
+          : testMode === "words"
+            ? `${selectedWordCount} words`
+            : `Race · ${raceWon ? "Won" : "Lost"}`;
+        const result = {
+          id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+          name: modeName,
+          mode: testMode,
+          wpm: Number(document.querySelector("#wpmValue").textContent),
+          accuracy: Number(document.querySelector("#accuracyValue").textContent.replace("%", "")),
+          words: Number(document.querySelector("#wordsValue").textContent.split("/")[0]),
+          errors: Number(document.querySelector("#errorsValue").textContent),
+          createdAt: Date.now()
+        };
+        history = [result, ...history].slice(0, maxHistoryResults);
+        historySearchForm.reset();
+        historySearchError.hidden = true;
+        historyMatcher = null;
+        persistHistory();
+      }
+
+      function renderHistory() {
+        const filteredHistory = historyMatcher
+          ? history.filter((result) => historyMatcher.test(result.name))
+          : history;
+        historyCount.textContent = String(history.length);
+        historyEmpty.hidden = filteredHistory.length > 0;
+        historyEmpty.textContent = history.length === 0
+          ? "Complete a typing test to save your first result."
+          : historyMatcher
+            ? "No results match this regular expression."
+            : "";
+        historyList.replaceChildren();
+
+        for (const result of filteredHistory) {
+          const item = document.createElement("li");
+          item.className = "history-item";
+          const heading = document.createElement("div");
+          heading.className = "history-item-heading";
+          const name = document.createElement("span");
+          name.className = "history-name";
+          name.textContent = result.name;
+          const actions = document.createElement("div");
+          actions.className = "history-item-actions";
+
+          const editButton = document.createElement("button");
+          editButton.className = "history-action";
+          editButton.type = "button";
+          editButton.textContent = "Rename";
+          editButton.addEventListener("click", () => {
+            editForm.hidden = !editForm.hidden;
+            if (!editForm.hidden) nameInput.focus();
+          });
+
+          const deleteButton = document.createElement("button");
+          deleteButton.className = "history-action";
+          deleteButton.type = "button";
+          deleteButton.textContent = "Delete";
+          deleteButton.setAttribute("aria-label", `Delete ${result.name}`);
+          deleteButton.addEventListener("click", () => {
+            history = history.filter((entry) => entry.id !== result.id);
+            persistHistory();
+          });
+          actions.append(editButton, deleteButton);
+          heading.append(name, actions);
+
+          const details = document.createElement("p");
+          details.className = "history-meta";
+          details.textContent = `${result.wpm} WPM · ${result.accuracy}% accuracy · ${result.words} words · ${result.errors} errors · ${new Date(result.createdAt).toLocaleString()}`;
+
+          const editForm = document.createElement("form");
+          editForm.className = "history-edit-form";
+          editForm.hidden = true;
+          const nameInput = document.createElement("input");
+          nameInput.type = "text";
+          nameInput.value = result.name;
+          nameInput.minLength = 2;
+          nameInput.maxLength = 24;
+          nameInput.required = true;
+          nameInput.setAttribute("aria-label", "Result name");
+          const saveButton = document.createElement("button");
+          saveButton.className = "history-action";
+          saveButton.type = "submit";
+          saveButton.textContent = "Save";
+          editForm.append(nameInput, saveButton);
+          editForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const nextName = nameInput.value.trim();
+            if (!resultNamePattern.test(nextName)) {
+              nameInput.setCustomValidity("Use 2–24 letters, numbers, spaces, hyphens or underscores.");
+              nameInput.reportValidity();
+              return;
+            }
+            nameInput.setCustomValidity("");
+            result.name = nextName;
+            persistHistory();
+          });
+          nameInput.addEventListener("input", () => nameInput.setCustomValidity(""));
+
+          item.append(heading, details, editForm);
+          historyList.append(item);
+        }
+      }
 
       function makeSample() {
         const chosen = Array.from({ length: wordCount }, () => allWords[Math.floor(Math.random() * allWords.length)]);
@@ -44,6 +196,7 @@
         sample = makeSample();
         typed = [];
         position = 0;
+        resultSaved = false;
         startedAt = null;
         remaining = testMode === "time" ? duration : 0;
         finished = false;
@@ -144,6 +297,7 @@
           ? `<strong>You won the race!</strong> ${wpm > previousBest ? "New record:" : "You typed"} <strong>${wpm} WPM</strong>.`
           : `${resultMessage} with <strong>${document.querySelector("#accuracyValue").textContent} accuracy</strong> and completed <strong>${document.querySelector("#wordsValue").textContent} words</strong>.`;
         resultNode.hidden = false;
+        saveResult(testMode === "race");
       }
 
       function finishRace() {
@@ -159,6 +313,7 @@
           const winner = turboFinished ? "Turbo" : "Nova";
           resultNode.innerHTML = `<strong>${winner}</strong> reached the finish line first. Keep practicing and beat them!`;
           resultNode.hidden = false;
+          saveResult(false);
         } else {
           finishTest();
         }
@@ -176,11 +331,34 @@
       const preferredTheme = savedTheme || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
       applyTheme(preferredTheme);
       document.querySelector("#bestValue").textContent = localStorage.getItem("keyflow-best-wpm") || "0";
+      renderHistory();
 
       themeButton.addEventListener("click", () => {
         const nextTheme = document.documentElement.classList.contains("light-theme") ? "dark" : "light";
         localStorage.setItem("keyflow-theme", nextTheme);
         applyTheme(nextTheme);
+      });
+
+      historySearchForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const pattern = historyPatternInput.value.trim();
+        try {
+          historyMatcher = pattern ? new RegExp(pattern, "i") : null;
+          historySearchError.hidden = true;
+          renderHistory();
+        } catch (error) {
+          historyMatcher = null;
+          historySearchError.textContent = `Invalid regular expression: ${error.message}`;
+          historySearchError.hidden = false;
+          renderHistory();
+        }
+      });
+
+      historySearchClearButton.addEventListener("click", () => {
+        historySearchForm.reset();
+        historyMatcher = null;
+        historySearchError.hidden = true;
+        renderHistory();
       });
 
       input.addEventListener("keydown", (event) => {
