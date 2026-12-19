@@ -5,16 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#111217">
     <title>KeyFlow — Typing practice</title>
+    <link rel="stylesheet" href="tailwind.css">
     <link rel="stylesheet" href="style.css">
   </head>
-  <body>
-    <div class="shell">
+  <body class="min-h-screen antialiased">
+    <div class="shell mx-auto flex min-h-screen w-full flex-col">
       <header class="topbar">
         <div class="brand"><span class="brand-mark" aria-hidden="true">K</span> KeyFlow</div>
-        <div class="topbar-actions">
+        <nav class="topbar-actions" aria-label="Main navigation">
+          <a class="history-link" href="#history">Results</a>
           <span class="local-tag">LOCAL · NO ACCOUNT</span>
           <button class="theme-button" id="themeButton" type="button" aria-label="Switch to light theme">☀ Theme</button>
-        </div>
+        </nav>
       </header>
       <main>
         <section class="intro">
@@ -76,7 +78,24 @@
           <p class="hint" id="hint">Click the words and start typing · Backspace corrects mistakes</p>
           <div class="result" id="result" hidden></div>
         </section>
-        <p class="footer">No sign-in, no server, and no data sent anywhere.</p>
+        <section class="history-card rounded-xl border p-4" id="history" aria-labelledby="historyTitle">
+          <div class="history-heading">
+            <h2 id="historyTitle">Personal results</h2>
+            <span class="history-count" id="historyCount">0</span>
+          </div>
+          <form class="history-search" id="historySearchForm" novalidate>
+            <label for="historyPattern">Filter results with RegExp</label>
+            <div class="history-search-controls">
+              <input id="historyPattern" name="pattern" type="search" placeholder="Example: ^Race" autocomplete="off">
+              <button class="history-action" type="submit">Search</button>
+              <button class="history-action" id="clearHistorySearch" type="button">Clear</button>
+            </div>
+            <p class="history-error" id="historySearchError" role="alert" hidden></p>
+          </form>
+          <p class="history-empty" id="historyEmpty">Complete a typing test to save your first result.</p>
+          <ul class="history-list" id="historyList" aria-live="polite"></ul>
+        </section>
+        <footer class="footer">No sign-in, no server, and no data sent anywhere.</footer>
       </main>
     </div>
     <script src="script.js"></script>

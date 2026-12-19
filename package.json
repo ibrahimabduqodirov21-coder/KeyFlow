@@ -1,0 +1,17 @@
+{
+  "name": "keyflow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser-based typing practice and racing game",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tailwindcss -i ./src/tailwind.css -o ./tailwind.css --minify && node scripts/build.mjs",
+    "dev": "tailwindcss -i ./src/tailwind.css -o ./tailwind.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.11",
+    "tailwindcss": "^4.1.11"
+  }
+}
